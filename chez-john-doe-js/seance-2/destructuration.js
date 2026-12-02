@@ -5,13 +5,20 @@ import { plats, commandes } from "../donnees/menu.js";
 import { verifier, bilan } from "../outils/verifier.js";
 
 // 1. "Commande 101 – Koffi (Cocody)" — destructurez dans les paramètres
-function resumerCommande(commande) {
-  // À compléter
+function resumerCommande(commande) { 
+  const {id, client, adresse } = commande;
+  return `Commande ${id} - ${client} (${adresse.quartier})`;
 }
 
 // 2. categorie vaut "plat" et disponible vaut true par défaut
 function creerPlat({ nom, prix, categorie, disponible }) {
-  // À compléter
+  const nouveauPlat = {
+    nom, 
+    prix, 
+    categorie: categorie ?? "plat",
+    disponible: disponible ?? true
+  };
+  return nouveauPlat;
 }
 
 // 3. Une copie du plat sans la propriété id

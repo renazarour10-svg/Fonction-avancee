@@ -13,9 +13,9 @@ function gelerTout(v) {
     Object.values(v).forEach(gelerTout);
     Object.freeze(v);
   }
-  return v;
+  return v; 
 }
-const plats = gelerTout(structuredClone(platsSource));
+const plats = gelerTout(structuredClone(platsSource)); 
 const commandes = gelerTout(structuredClone(commandesSource));
 
 const scores = {};
