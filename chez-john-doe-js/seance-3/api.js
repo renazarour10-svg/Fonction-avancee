@@ -7,30 +7,76 @@ const API = "http://localhost:3000/api";
 // ---------- Étape 3 : une erreur HTTP qui garde son statut ----------
 class ErreurHttp extends Error {
   constructor(statut, message, details = []) {
-    super(message);
-    this.name = "ErreurHttp";
-    // À compléter : gardez statut et details dans this
-  }
+  super(message);
+  this.name = "ErreurHttp";
+  this.statut = statut;
+  this.details = details;
+}
 }
 
 // ---------- Étape 2 : fetch + vérification de reponse.ok ----------
 async function obtenirJSON(url, options) {
-  // À compléter
+  const reponse = await fetch(url, options);
+
+  if (!reponse.ok) {
+    let corps = {};
+
+    try {
+      corps = await reponse.json();
+    } catch (erreur) {
+      corps = {};
+    }
+
+    throw new ErreurHttp(
+      reponse.status,
+      `Erreur HTTP ${reponse.status} pour ${url}`,
+      corps.details ?? []
+    );
+  }
+
+  return reponse.json();
 }
 
 // ---------- Étape 1 : la carte ----------
 async function lireCarte() {
-  // À compléter
+  const plats = await obtenirJSON(`${API}/plats`);
+  return plats;
 }
 
 // ---------- Étape 3 : un message clair pour chaque erreur ----------
 function messagePourUtilisateur(erreur) {
-  // À compléter
-}
+  if (erreur instanceof ErreurHttp && erreur.statut === 404) {
+    return "Plat introuvable";
+  }
 
+  if (erreur instanceof ErreurHttp && erreur.statut >= 500) {
+    return "Le service a un problème, réessayez plus tard";
+  }
+
+  if (erreur instanceof SyntaxError) {
+    return "Réponse illisible du serveur";
+  }
+
+  if (erreur instanceof TypeError) {
+    return "Impossible de joindre le serveur";
+  }
+
+  return "Une erreur inattendue est survenue";
+}
 // ---------- Étape 4 : envoyer une commande en POST ----------
 async function passerCommande(client, lignes) {
-  // À compléter
+  const commande = await obtenirJSON(`${API}/commandes`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      client,
+      lignes
+    })
+  });
+
+  return commande;
 }
 
 // ---------- Exécution : ne pas modifier ----------
