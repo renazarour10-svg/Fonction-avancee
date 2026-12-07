@@ -8,9 +8,39 @@ import { verifier, bilan } from "../outils/verifier.js";
 // ---------- Étape 1 : séquentiel PUIS concurrent ----------
 // La commande d'abord, puis tous ses plats en même temps.
 // Renvoie { id, client, lignes: [{ nom, quantite, sousTotal }], total }
+
 async function detailCommande(id) {
-  // À compléter
+  // 1. Récupérer d'abord la commande
+  const commande = await obtenirJSON(`${API}/commandes/${id}`);
+
+  // 2. Récupérer tous les plats en même temps
+  const platsCommande = await Promise.all(
+    commande.lignes.map((ligne) =>
+      obtenirJSON(`${API}/plats/${ligne.platId}`)
+    )
+  );
+
+  // 3. Construire les lignes de la commande
+  const lignes = commande.lignes.map((ligne, index) => ({
+    nom: platsCommande[index].nom,
+    quantite: ligne.quantite,
+    sousTotal: platsCommande[index].prix * ligne.quantite
+  }));
+
+  // 4. Calculer le total
+  const total = lignes.reduce(
+    (somme, ligne) => somme + ligne.sousTotal,
+    0
+  );
+
+  return {
+    id: commande.id,
+    client: commande.client,
+    lignes,
+    total
+  };
 }
+
 
 // ---------- Étape 2 : deux fonctions FAUSSES (ne pas les corriger ici) ----------
 async function nomsDesPlatsFaux(ids) {
@@ -28,17 +58,39 @@ async function prixDesPlatsFaux(ids) {
 
 // 4. Les versions correctes, concurrentes
 async function nomsDesPlats(ids) {
-  // À compléter
+  const platsTrouves = await Promise.all(
+    ids.map((id) => obtenirJSON(`${API}/plats/${id}`))
+  );
+
+  return platsTrouves.map((plat) => plat.nom);
 }
 
 async function prixDesPlats(ids) {
-  // À compléter
+  const platsTrouves = await Promise.all(
+    ids.map((id) => obtenirJSON(`${API}/plats/${id}`))
+  );
+
+  return platsTrouves.map((plat) => plat.prix);
 }
 
 // ---------- Étape 3 : par lots ----------
+
 async function traiterParLots(elements, taille, fonction) {
-  // À compléter
+  const resultats = [];
+
+  for (let i = 0; i < elements.length; i += taille) {
+    const lot = elements.slice(i, i + taille);
+
+    const resultatsDuLot = await Promise.all(
+      lot.map(fonction)
+    );
+
+    resultats.push(...resultatsDuLot);
+  }
+
+  return resultats;
 }
+
 
 // ---------- Exécution : ne pas modifier ----------
 console.log("\nÉtape 1 – detailCommande(102)");
